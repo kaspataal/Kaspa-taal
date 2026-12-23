@@ -99,37 +99,41 @@
       <button class="action secondary" id="explain">▣ Объяснение</button>
     </div>
   </section>
-  <div class="stats"><span id="mastered">Освоено проверок: 0</span><span id="streak">Повторения сохраняются ✓</span></div>
+  <div class="stats"><span id="mastered">Проверок: 0 · верно: 0</span><span id="streak">Память знаний активна ✓</span></div>
   <nav class="nav"><button class="active"><span>⌂</span>Главная</button><button><span>▤</span>Карточки</button><button><span>⟳</span>Практика</button><button><span>▣</span>Темы</button><button><span>♜</span>Прогресс</button></nav>
   <div class="toast" id="toast">Прогресс сохраняется на этом устройстве.</div>
 </div>
+<script src="./memory.js"></script>
 <script>
-const KEY='kaspa-taal-progress-v1';
-let data={checks:0,correct:0,wrong:0,history:[],due:[]};
-try{data={...data,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){}
 const $=id=>document.getElementById(id);
-function save(){localStorage.setItem(KEY,JSON.stringify(data));$('mastered').textContent=`Успешных проверок: ${data.correct}`;}
-save();
 let answered=false;
+function refreshStats(){
+  const stats=window.KaspaMemory.getStats();
+  $('mastered').textContent=`Проверок: ${stats.checks} · верно: ${stats.correct}`;
+  const due=window.KaspaMemory.getDueItems();
+  $('streak').textContent=due.length ? `К повторению: ${due.length}` : 'Память знаний активна ✓';
+  if(!stats.storageAvailable) $('toast').textContent='Браузер не разрешил сохранить прогресс. Проверь настройки хранилища.';
+}
+refreshStats();
 function choose(id){
  if(answered)return; answered=true;
  const good=id==='ua';
  document.querySelectorAll('.answer').forEach(b=>{if(b.dataset.id===id)b.classList.add(good?'correct':'wrong');if(b.dataset.id==='ua'&&!good)b.classList.add('correct');});
- data.checks++; if(good)data.correct++;else data.wrong++;
- data.history.push({item:'Ik kom uit Oekraïne.',answer:id,correct:good,at:new Date().toISOString()});
- data.due.push({item:'Ik kom uit Oekraïne.',next:Date.now()+(good?86400000:10*60*1000),correct:good});
- save();
+ window.KaspaMemory.recordReview('a0-origin-ukraine','recognition',good);
+ refreshStats();
  $('feedback').className='feedback show'+(good?'':' bad');$('feedbackIcon').textContent=good?'⭐':'↻';
  $('feedbackTitle').textContent=good?'Правильно! Отличная работа!':'Почти! Попробуй ещё раз.';
- $('feedbackText').textContent=good?'Ik kom uit Oekraïne. — Я из Украины.':'Правильный вариант: Ik kom uit Oekraïne. — Я из Украины. Вернёмся к этой фразе для повторения.';
- $('counter').textContent='1 / 10';
+ $('feedbackText').textContent=good?'Ik kom uit Oekraïne. — Я из Украины. Первый интервал повторения — 1 день.':'Правильный вариант: Ik kom uit Oekraïne. — Я из Украины. KAS вернёт эту фразу через 10 минут.';
 }
 document.querySelectorAll('.answer').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.id)));
-$('next').addEventListener('click',()=>{answered=false;document.querySelectorAll('.answer').forEach(b=>b.classList.remove('correct','wrong'));$('feedback').className='feedback';$('toast').textContent='Это демонстрационный вопрос. Следующие вопросы добавим в программу A0.';});
+$('next').addEventListener('click',()=>{
+ answered=false;document.querySelectorAll('.answer').forEach(b=>b.classList.remove('correct','wrong'));$('feedback').className='feedback';
+ const due=window.KaspaMemory.getDueItems();
+ $('toast').textContent=due.length?'Есть материал для повторения. Сейчас в приложении доступен один демонстрационный вопрос.':'Это демонстрационный вопрос. Следующие вопросы добавим в программу A0.';
+});
 $('repeat').addEventListener('click',()=>{answered=false;document.querySelectorAll('.answer').forEach(b=>b.classList.remove('correct','wrong'));$('feedback').className='feedback';$('toast').textContent='Урок сброшен. Попробуй ответить самостоятельно.';});
 $('explain').addEventListener('click',()=>{$('feedback').className='feedback show';$('feedbackIcon').textContent='💡';$('feedbackTitle').textContent='Как строится фраза';$('feedbackText').textContent='Ik kom uit … означает «Я родом из …». Название страны ставится после uit.';});
 $('speak').addEventListener('click',()=>{if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance('Waar kom je vandaan?');u.lang='nl-NL';speechSynthesis.cancel();speechSynthesis.speak(u);}else $('toast').textContent='Озвучивание не поддерживается этим браузером.';});
-$('settings').addEventListener('click',()=>{$('toast').textContent='Локальный режим: данные хранятся в памяти браузера на этом устройстве.';});
-if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script>
+$('settings').addEventListener('click',()=>{$('toast').textContent='Память KAS хранится локально в браузере этого устройства. Облачной синхронизации пока нет.';});
+if('serviceWorker'in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});</script>
 </body></html>
