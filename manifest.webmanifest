@@ -1,0 +1,17 @@
+{
+  "name": "Kaspa Taal — Leer Nederlands met KAS",
+  "short_name": "Kaspa Taal",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#061b35",
+  "theme_color": "#061b35",
+  "description": "Интерактивное изучение нидерландского языка",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
